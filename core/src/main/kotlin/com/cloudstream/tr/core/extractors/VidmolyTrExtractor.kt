@@ -63,3 +63,13 @@ open class VidmolyTrExtractor : ExtractorApi() {
         }
     }
 }
+
+class VidmolyNetExtractor : VidmolyTrExtractor() {
+    override val name = "VidmolyNet"
+    override val mainUrl = "https://vidmoly.net"
+}
+
+class VidmolyMeExtractor : VidmolyTrExtractor() {
+    override val name = "VidmolyMe"
+    override val mainUrl = "https://vidmoly.me"
+}

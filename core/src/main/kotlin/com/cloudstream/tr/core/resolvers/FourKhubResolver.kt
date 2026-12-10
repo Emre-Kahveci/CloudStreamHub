@@ -11,9 +11,16 @@ import com.lagradost.cloudstream3.app
 import com.lagradost.cloudstream3.utils.ExtractorLink
 import com.lagradost.cloudstream3.utils.Qualities
 import com.lagradost.cloudstream3.utils.newExtractorLink
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import org.jsoup.Jsoup
 import java.net.URI
 import java.net.URLEncoder
+import java.util.Collections
 
 data class RemoteDomainsConfig(
     @param:JsonProperty("4khdhub") val fourKhub: String? = null
@@ -23,6 +30,7 @@ data class RemoteDomainsConfig(
 data class HdHubStream(
     @param:JsonProperty("name") val name: String? = null,
     @param:JsonProperty("title") val title: String? = null,
+    @param:JsonProperty("description") val description: String? = null,
     @param:JsonProperty("url") val url: String? = null
 )
 
@@ -54,6 +62,8 @@ object FourKhubResolver {
         try {
             val cfg = app.get(DOMAINS_CONFIG_URL, timeout = 5).parsedSafe<RemoteDomainsConfig>()
             remoteDomain = cfg?.fourKhub?.takeIf { it.isNotBlank() }?.trimEnd('/')
+        } catch (e: CancellationException) {
+            throw e
         } catch (_: Exception) {}
 
         activeDomains = listOfNotNull(defaultDomains.first(), remoteDomain, defaultDomains.last()).distinct()
@@ -64,8 +74,10 @@ object FourKhubResolver {
         imdbId: String,
         isMovie: Boolean,
         season: Int? = null,
-        episode: Int? = null
+        episode: Int? = null,
+        onLinkFound: ((ExtractorLink) -> Unit)? = null
     ): List<ExtractorLink> {
+        if (!isMovie && (season == null || episode == null)) return emptyList()
         val type = if (isMovie) "movie" else "series"
         val idPath = if (isMovie) "$imdbId.json" else "$imdbId:$season:$episode.json"
         val endpoint = "$HDHUB_STREMIO_BASE/stream/$type/$idPath"
@@ -80,50 +92,79 @@ object FourKhubResolver {
                 timeout = 8
             ).parsedSafe<HdHubResponse>()
             val streams = resp?.streams ?: return emptyList()
-            val validLinks = mutableListOf<ExtractorLink>()
-            for (stream in streams) {
-                var directUrl = stream.url?.takeIf { it.startsWith("http") } ?: continue
-                if (directUrl.contains("pixeldrain.com/u/")) {
-                    directUrl = directUrl.replace("pixeldrain.com/u/", "pixeldrain.dev/api/file/") + "?download"
-                } else if (directUrl.contains("pixeldrain.dev/u/")) {
-                    directUrl = directUrl.replace("pixeldrain.dev/u/", "pixeldrain.dev/api/file/") + "?download"
-                }
-                val rawTitle = (stream.title ?: "").ifBlank { stream.name ?: "" }
-                val nameLower = ((stream.name ?: "") + " " + rawTitle).lowercase()
-                val is4K = nameLower.contains("2160") || nameLower.contains("4k")
-                val quality = if (is4K) Qualities.P2160.value else Qualities.P1080.value
-                val serverName = when {
-                    directUrl.contains("pixeldrain") -> "PixelDrain"
-                    directUrl.contains("hubcloud") -> "HubCloud"
-                    directUrl.contains("fastdl") -> "FastDL"
-                    else -> "FastCloud"
-                }
-                val sizeMatch = Regex("""\b(\d+(?:\.\d+)?\s*[GgMm]B)\b""").find(rawTitle)
-                val sizeStr = sizeMatch?.groupValues?.get(1)?.let { " [$it]" } ?: ""
-                val qualityStr = if (is4K) "4K UHD" else "1080p"
-                val displayName = "⚡ 4KHDHub • $serverName $qualityStr$sizeStr"
+            val validLinks = Collections.synchronizedList(mutableListOf<ExtractorLink>())
+            val permits = Semaphore(4)
 
-                val preflight = StreamValidator.validateStream(
-                    url = directUrl,
-                    headers = mapOf("Referer" to "https://web.stremio.com/", "Origin" to "https://web.stremio.com"),
-                    provider = "FourKhubResolver"
-                )
-                if (preflight.status == ValidationStatus.VALID && preflight.hasMediaEvidence) {
-                    validLinks.add(
-                        newExtractorLink(
-                            source = "4KHDHub",
-                            name = displayName,
-                            url = directUrl,
-                            type = preflight.streamType
-                        ) {
-                            this.referer = "https://web.stremio.com/"
-                            this.quality = quality
-                            this.headers = mapOf("Referer" to "https://web.stremio.com/", "Origin" to "https://web.stremio.com")
+            // Validate candidate HTTP streams in parallel and emit immediately as each succeeds,
+            // preventing a few slow mirrors from exhausting the 20s direct-discovery budget.
+            coroutineScope {
+                streams.mapNotNull { stream ->
+                    var directUrl = stream.url?.takeIf { it.startsWith("http") } ?: return@mapNotNull null
+                    if (directUrl.contains("pixeldrain.com/u/")) {
+                        directUrl = directUrl.replace("pixeldrain.com/u/", "pixeldrain.dev/api/file/") + "?download"
+                    } else if (directUrl.contains("pixeldrain.dev/u/")) {
+                        directUrl = directUrl.replace("pixeldrain.dev/u/", "pixeldrain.dev/api/file/") + "?download"
+                    }
+                    stream to directUrl
+                }.map { (stream, directUrl) ->
+                    async {
+                        permits.withPermit {
+                            try {
+                                val rawTitle = (stream.title ?: stream.description ?: "").ifBlank { stream.name ?: "" }
+                                val nameLower = ((stream.name ?: "") + " " + rawTitle).lowercase()
+                                val is4K = nameLower.contains("2160") || nameLower.contains("4k")
+                                val quality = if (is4K) Qualities.P2160.value else Qualities.P1080.value
+                                val serverName = when {
+                                    directUrl.contains("googleusercontent") -> "GoogleCDN"
+                                    directUrl.contains("pixeldrain") -> "PixelDrain"
+                                    directUrl.contains("pixel.hubcloud") -> "PixelCloud"
+                                    directUrl.contains("gpdl.hubcloud") -> "GPDL"
+                                    directUrl.contains("hubcloud") -> "HubCloud"
+                                    directUrl.contains("fastdl") -> "FastDL"
+                                    else -> "FastCloud"
+                                }
+                                val sizeMatch = Regex("""\b(\d+(?:\.\d+)?\s*[GgMm]B)\b""").find(rawTitle)
+                                val sizeStr = sizeMatch?.groupValues?.get(1)?.let { " [$it]" } ?: ""
+                                val qualityStr = if (is4K) "4K UHD" else "1080p"
+                                val displayName = "⚡ 4KHDHub • $serverName $qualityStr$sizeStr"
+
+                                val preflight = StreamValidator.validateStream(
+                                    url = directUrl,
+                                    headers = mapOf("Referer" to "https://web.stremio.com/", "Origin" to "https://web.stremio.com"),
+                                    provider = "FourKhubResolver",
+                                    timeoutMs = 4000L
+                                )
+                                if (preflight.status == ValidationStatus.VALID && preflight.hasMediaEvidence) {
+                                    val link = newExtractorLink(
+                                        source = "4KHDHub",
+                                        name = displayName,
+                                        url = directUrl,
+                                        type = preflight.streamType
+                                    ) {
+                                        this.referer = "https://web.stremio.com/"
+                                        this.quality = quality
+                                        this.headers = mapOf("Referer" to "https://web.stremio.com/", "Origin" to "https://web.stremio.com")
+                                    }
+                                    validLinks.add(link)
+                                    onLinkFound?.invoke(link)
+                                }
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                DiagnosticLogger.log(
+                                    provider = "FourKhubResolver",
+                                    stage = DiagnosticStage.LOAD,
+                                    category = DiagnosticCategory.EXTRACTOR,
+                                    message = "Direct stream candidate failed (${e.javaClass.simpleName}): ${e.message}"
+                                )
+                            }
                         }
-                    )
-                }
+                    }
+                }.awaitAll()
             }
-            validLinks
+            validLinks.toList()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             DiagnosticLogger.log(
                 provider = "FourKhubResolver",
@@ -141,10 +182,11 @@ object FourKhubResolver {
         isMovie: Boolean,
         season: Int? = null,
         episode: Int? = null,
-        imdbId: String? = null
+        imdbId: String? = null,
+        onLinkFound: ((ExtractorLink) -> Unit)? = null
     ): List<ExtractorLink> {
         if (!imdbId.isNullOrBlank()) {
-            val directStreams = resolveHdHubDirect(imdbId, isMovie, season, episode)
+            val directStreams = resolveHdHubDirect(imdbId, isMovie, season, episode, onLinkFound)
             if (directStreams.isNotEmpty()) return directStreams
         }
 
@@ -264,18 +306,20 @@ object FourKhubResolver {
                             )
                             if (preflight.status != ValidationStatus.VALID || !preflight.hasMediaEvidence) continue
 
-                            links.add(
-                                newExtractorLink(
-                                    source = "4KHDHub",
-                                    name = displayName,
-                                    url = btnHref,
-                                    type = preflight.streamType
-                                ) {
-                                    this.referer = buttonPageUrl
-                                    this.quality = mappedQuality
-                                }
-                            )
+                            val link = newExtractorLink(
+                                source = "4KHDHub",
+                                name = displayName,
+                                url = btnHref,
+                                type = preflight.streamType
+                            ) {
+                                this.referer = buttonPageUrl
+                                this.quality = mappedQuality
+                            }
+                            links.add(link)
+                            onLinkFound?.invoke(link)
                         }
+                    } catch (e: CancellationException) {
+                        throw e
                     } catch (e: Exception) {
                         DiagnosticLogger.log(
                             provider = "FourKhubResolver",
@@ -287,6 +331,8 @@ object FourKhubResolver {
                 }
 
                 if (links.isNotEmpty()) return links
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 DiagnosticLogger.log(
                     provider = "FourKhubResolver",

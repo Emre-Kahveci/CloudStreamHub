@@ -20,16 +20,8 @@ object CloudStreamProviderRegistryAdapter {
         "com.cloudstream.tr.diziyou.DiziYou",
         "com.cloudstream.tr.dizikorea.DiziKorea",
         "com.cloudstream.tr.dizilla.Dizilla",
-        "com.cloudstream.tr.jetfilmizle.JetFilmIzle",
         "com.cloudstream.tr.fullhdfilmizlesene.FullHDFilmizlesene",
-        "com.cloudstream.tr.animecix.AnimeciX",
-        "com.cloudstream.tr.animeler.Animeler",
-        "com.cloudstream.tr.belgeselx.BelgeselX",
-        "com.cloudstream.tr.dramadizilerim.DramaDizilerim",
-        "com.cloudstream.tr.webdramaturkey.WebDramaTurkey",
-        "com.cloudstream.tr.setfilmizle.SetFilmIzle",
-        "com.cloudstream.tr.dizigecesi.Dizigecesi",
-        "com.cloudstream.tr.rarefilmm.RareFilmm"
+        "com.cloudstream.tr.animeler.Animeler"
     )
 
     /**

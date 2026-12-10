@@ -106,7 +106,7 @@ internal object HubTorrentSelector {
         val freshOrigins = fresh.map { it.source.lowercase(Locale.ROOT) }.toSet()
         return cached.filter {
             isTorrent(it) &&
-                (it.source.lowercase(Locale.ROOT) in setOf("torrentio", "yts")) == directOrigins &&
+                (it.source.lowercase(Locale.ROOT) in setOf("torrentio", "torrentsdb", "yts")) == directOrigins &&
                 it.source.lowercase(Locale.ROOT) !in freshOrigins
         }
     }
@@ -173,6 +173,18 @@ internal object HubTorrentSelector {
         else if (isDv) score -= 50
 
         if (profile == HubPerformanceSettings.COMPATIBLE && demanding) score -= 90
+
+        // Size-aware P2P smoothness scoring: huge files with weak swarms stall or time out in P2P.
+        if (profile != HubPerformanceSettings.FEATURE) {
+            val sizeGb = com.cloudstream.tr.core.resolvers.TorrentioResolver.parseSizeGb(link.name)
+            if (sizeGb != null) {
+                when {
+                    sizeGb > 25.0 && peers < 30 -> score -= 180
+                    sizeGb > 15.0 && peers < 15 -> score -= 80
+                    sizeGb in 0.5..12.0 && peers >= 20 -> score += 60
+                }
+            }
+        }
         return score
     }
     private val rank = compareByDescending<ExtractorLink> { sourceScore(it) }
@@ -200,10 +212,10 @@ internal object HubTorrentSelector {
             val highResolution = quality >= 2160
             val totalQuota = if (expanded) {
                 when {
-                    quality >= 2160 -> 15
-                    quality >= 1080 -> 12
-                    quality >= 720 -> 8
-                    else -> 5
+                    quality >= 2160 -> 10
+                    quality >= 1080 -> 10
+                    quality >= 720 -> 6
+                    else -> 4
                 }
             } else {
                 if (highResolution) 4 else 3

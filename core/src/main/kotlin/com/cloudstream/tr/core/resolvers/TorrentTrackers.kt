@@ -4,35 +4,24 @@ import java.net.URLEncoder
 
 object TorrentTrackers {
     val list = listOf(
-        // High-availability HTTP/HTTPS trackers (resistant to ISP UDP blocks)
-        "http://tracker.openbittorrent.com:80/announce",
-        "http://tracker.dler.org:6969/announce",
-        "http://tracker2.dler.org:80/announce",
-        "https://tracker.tamersunion.org:443/announce",
-        "http://tracker.renfei.net:8080/announce",
-
-        // WebTorrent WebSocket trackers (modern streaming clients)
-        "wss://tracker.openwebtorrent.com",
-        "wss://tracker.btorrent.xyz",
-        "wss://tracker.fastcast.nz",
-
-
-        // Top reliable UDP trackers (ngosang trackerslist verified)
+        // Fast, high-availability UDP trackers (ngosang trackers_best)
         "udp://tracker.opentrackr.org:1337/announce",
         "udp://open.demonii.com:1337/announce",
-        "udp://tracker.torrent.eu.org:451/announce",
-        "udp://tracker.bittor.pw:1337/announce",
-        "udp://explodie.org:6969/announce",
-        "udp://exodus.desync.com:6969/announce",
-        "udp://tracker-udp.gbitt.info:80/announce",
-        "udp://tracker.tiny-vps.com:6969/announce",
-        "udp://tracker.theoks.net:6969/announce",
-        "udp://tracker.qu.ax:6969/announce",
-        "udp://tracker.skynetcloud.site:6969/announce",
-        "udp://tracker.nyaa.vc:6969/announce",
         "udp://open.stealth.si:80/announce",
+        "udp://exodus.desync.com:6969/announce",
+        "udp://tracker.torrent.eu.org:451/announce",
+        "udp://explodie.org:6969/announce",
+        "udp://tracker.tiny-vps.com:6969/announce",
+        "udp://tracker.qu.ax:6969/announce",
         "udp://open.tracker.cl:1337/announce",
-        "udp://opentracker.i2p.rocks:6969/announce"
+
+        // High-availability HTTP/HTTPS trackers (fallback when ISP throttles UDP)
+        "https://tracker.tamersunion.org:443/announce",
+        "http://tracker.dler.org:6969/announce",
+        "http://tracker.renfei.net:8080/announce",
+
+        // Active WebTorrent WebSocket tracker
+        "wss://tracker.openwebtorrent.com"
     )
 
     internal fun isValidHash(hash: String): Boolean =

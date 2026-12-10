@@ -41,7 +41,15 @@ class CloudStreamHubPlugin : Plugin() {
     override fun load() {
         HubFederationLogcatBridge.install()
         registerMainAPI(CloudStreamHub())
-        registerExtractorAPI(com.cloudstream.tr.animecix.TauVideo())
+        registerExtractorAPI(com.cloudstream.tr.core.extractors.CloseLoadExtractor())
+        registerExtractorAPI(com.cloudstream.tr.core.extractors.FilmizleInExtractor())
+        registerExtractorAPI(com.cloudstream.tr.core.extractors.PeacemakerExtractor())
+        registerExtractorAPI(com.cloudstream.tr.core.extractors.PichiveExtractor())
+        registerExtractorAPI(com.cloudstream.tr.core.extractors.RapidVidExtractor())
+        registerExtractorAPI(com.cloudstream.tr.core.extractors.RumbleExtractor())
+        registerExtractorAPI(com.cloudstream.tr.core.extractors.VidmolyTrExtractor())
+        registerExtractorAPI(com.cloudstream.tr.core.extractors.VidmolyNetExtractor())
+        registerExtractorAPI(com.cloudstream.tr.core.extractors.VidmolyMeExtractor())
     }
 
     private fun showHubSettings(context: Context) {
@@ -114,10 +122,10 @@ class CloudStreamHubPlugin : Plugin() {
             setPadding(0, 16, 0, 0)
         }
         val seedValues = listOf(1, 3, 5, 10, 20)
-        val seedLabels = listOf("1 Seeder (Tümü)", "3 Seeder (Önerilen)", "5 Seeder (Stabil)", "10 Seeder (Hızlı)", "20 Seeder (Çok Hızlı)")
+        val seedLabels = listOf("1 Seeder (Tümü)", "3 Seeder (Düşük)", "5 Seeder (Önerilen)", "10 Seeder (Hızlı)", "20 Seeder (Çok Hızlı)")
         val minSeedsSpinner = Spinner(themedContext).apply {
             adapter = ArrayAdapter(themedContext, android.R.layout.simple_spinner_dropdown_item, seedLabels)
-            setSelection(seedValues.indexOf(DebridConfig.minSeeds).coerceAtLeast(1))
+            setSelection(selectSpinnerIndex(DebridConfig.minSeeds, seedValues, fallbackIndex = 2))
         }
 
         val maxSizeLabel = TextView(themedContext).apply {
@@ -391,3 +399,6 @@ private object HubFederationLogcatBridge {
         }
     }
 }
+
+internal fun selectSpinnerIndex(value: Int, values: List<Int>, fallbackIndex: Int): Int =
+    values.indexOf(value).takeIf { it >= 0 } ?: fallbackIndex

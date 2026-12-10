@@ -1,4 +1,4 @@
-version = 42
+version = 43
 
 dependencies {
     // Official host SDK: compile-only; host player/action classes stay in CloudStream.
@@ -15,7 +15,9 @@ cloudstream {
 }
 
 // Project dependencies compile against provider modules but do not place their classes
-// in CloudStreamHub's standalone .cs3. Compile the provider sources into the hub artifact.
+// in CloudStreamHub's standalone .cs3. Compile active provider sources into the hub artifact.
+// Dead/unsupported modules (with disabledReason in config/providers.json) are excluded so
+// Hub federation slots are not wasted on unreachable sites.
 val bundledProviderModules = listOf(
     "FilmMakinesi",
     "HDFilmCehennemi",
@@ -27,18 +29,10 @@ val bundledProviderModules = listOf(
     "Dizilla",
     "DiziYou",
     "HDFilmDelisi",
-    "JetFilmIzle",
     "DiziKorea",
     "YesilCamTv",
     "FullHDFilmizlesene",
-    "AnimeciX",
-    "Animeler",
-    "BelgeselX",
-    "DramaDizilerim",
-    "WebDramaTurkey",
-    "SetFilmIzle",
-    "Dizigecesi",
-    "RareFilmm"
+    "Animeler"
 )
 
 val copyBundledProviderSources = tasks.register<Copy>("copyBundledProviderSources") {

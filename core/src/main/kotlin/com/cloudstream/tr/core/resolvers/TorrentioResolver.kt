@@ -74,16 +74,29 @@ object TorrentioResolver {
     suspend fun resolve(imdbId: String, isMovie: Boolean, season: Int? = null, episode: Int? = null): List<ExtractorLink> =
         resolveWithEvidence(imdbId, isMovie, season, episode).links
 
+    internal fun parseSizeGb(text: String): Double? {
+        val sizeMatch = Regex("""\b(\d+(?:\.\d+)?)\s*([GgMm][Bb])\b""").find(text) ?: return null
+        val number = sizeMatch.groupValues[1].toDoubleOrNull() ?: return null
+        return if (sizeMatch.groupValues[2].equals("MB", ignoreCase = true)) number / 1024.0 else number
+    }
+
+    internal fun buildTorrentioUrl(imdbId: String, isMovie: Boolean, season: Int?, episode: Int?, debridPrefix: String?): String {
+        val type = if (isMovie) "movie" else "series"
+        val idPath = if (isMovie) imdbId else "$imdbId:$season:$episode"
+        // In P2P mode (no debrid), sort by seeders so fast-starting streams appear instead of dead 60GB REMUXes.
+        val sortMode = if (debridPrefix != null) "quality" else "seeders"
+        val options = "qualityfilter=scr,cam|sort=$sortMode|limit=30"
+        val prefix = debridPrefix?.let { "$it|" } ?: ""
+        return "https://torrentio.strem.fun/$prefix$options/stream/$type/$idPath.json"
+    }
+
     /** Distinguish authoritative empty results from timeout, parse, and network failures. */
     suspend fun resolveWithEvidence(imdbId: String, isMovie: Boolean, season: Int? = null, episode: Int? = null): TorrentioLookupEvidence {
         if (!Regex("tt[0-9]+").matches(imdbId)) return TorrentioLookupEvidence(emptyList())
-        val type = if (isMovie) "movie" else "series"
-        val idPath = if (isMovie) imdbId else "$imdbId:$season:$episode"
-        val options = "qualityfilter=scr,cam|sort=quality|limit=30"
-        val prefix = DebridConfig.getActiveDebridPrefix()?.let { "$it|" } ?: ""
-        val fullOptions = "$prefix$options"
-        val url = "https://torrentio.strem.fun/$fullOptions/stream/$type/$idPath.json"
-        val hasDebrid = DebridConfig.isDebridEnabled
+        if (!isMovie && (season == null || episode == null)) return TorrentioLookupEvidence(emptyList())
+        val debridPrefix = DebridConfig.getActiveDebridPrefix()
+        val url = buildTorrentioUrl(imdbId, isMovie, season, episode, debridPrefix)
+        val hasDebrid = debridPrefix != null
 
         try {
             val response = app.get(url, timeout = 10).parsedSafe<TorrentioResponse>()
@@ -100,12 +113,25 @@ object TorrentioResolver {
         }
     }
 
-    internal suspend fun parseStreamEvidence(response: TorrentioResponse?, hasDebrid: Boolean): TorrentioLookupEvidence {
+    internal suspend fun parseStreamEvidence(
+        response: TorrentioResponse?,
+        hasDebrid: Boolean,
+        sourceName: String = "Torrentio",
+        displayPrefix: String = "Torrentio • "
+    ): TorrentioLookupEvidence {
         val streams = response?.streams ?: return TorrentioLookupEvidence(emptyList())
-        return TorrentioLookupEvidence(mapStreams(streams, hasDebrid), authoritativeEmpty = streams.isEmpty())
+        return TorrentioLookupEvidence(
+            mapStreams(streams, hasDebrid, sourceName, displayPrefix),
+            authoritativeEmpty = streams.isEmpty()
+        )
     }
 
-    internal suspend fun mapStreams(streams: List<TorrentioStream>, hasDebrid: Boolean): List<ExtractorLink> {
+    internal suspend fun mapStreams(
+        streams: List<TorrentioStream>,
+        hasDebrid: Boolean,
+        sourceName: String = "Torrentio",
+        displayPrefix: String = "Torrentio • "
+    ): List<ExtractorLink> {
         return streams.mapNotNull { stream ->
             val rawTitle = stream.title ?: stream.name ?: "Unknown"
 
@@ -163,13 +189,13 @@ object TorrentioResolver {
             else if (is51) tags += " [5.1]"
 
             val seedStr = if (seedCount == null) " (seeds unknown)" else " ($seedCount seeds)"
-            val prefixStr = if (hasDebrid) "🚀 Debrid " else "Torrentio • "
+            val prefixStr = if (hasDebrid) "🚀 Debrid " else displayPrefix
             val displayName = "$prefixStr$resolution$tags ${if (size.isNotBlank()) "[$size] " else ""}$seedStr".trim()
 
             if (isDirectUrl) {
                 val directUrl = stream.url
                 return@mapNotNull com.lagradost.cloudstream3.utils.newExtractorLink(
-                    source = "Torrentio",
+                    source = sourceName,
                     name = displayName,
                     url = directUrl,
                     type = ExtractorLinkType.VIDEO
@@ -189,7 +215,7 @@ object TorrentioResolver {
             val rawFileIndex = stream.fileIdx
             if (rawFileIndex != null && rawFileIndex < 0) {
                 DiagnosticLogger.log(
-                    provider = "Torrentio", stage = DiagnosticStage.EXTRACTOR,
+                    provider = sourceName, stage = DiagnosticStage.EXTRACTOR,
                     category = DiagnosticCategory.SOURCE_DISCOVERY,
                     message = "Torrent candidate skipped: file index invalid ($rawFileIndex)"
                 )
@@ -199,7 +225,7 @@ object TorrentioResolver {
             val magnetUrl = "magnet:?xt=urn:btih:$hash&dn=$encodedTitle&index=$fileIndex${TorrentTrackers.magnetParams(stream.sources.orEmpty())}"
 
             com.lagradost.cloudstream3.utils.newExtractorLink(
-                source = "Torrentio",
+                source = sourceName,
                 name = displayName,
                 url = magnetUrl,
                 type = ExtractorLinkType.MAGNET

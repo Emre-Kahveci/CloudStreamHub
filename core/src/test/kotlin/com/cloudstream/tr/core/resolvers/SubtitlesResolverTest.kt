@@ -1,6 +1,5 @@
 package com.cloudstream.tr.core.resolvers
 
-import com.lagradost.cloudstream3.SubtitleFile
 import com.lagradost.cloudstream3.utils.AppUtils
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
@@ -9,77 +8,67 @@ import org.junit.Test
 class SubtitlesResolverTest {
 
     @Test
-    fun testParseOpenSubtitlesResponse() {
+    fun parseStremioSubtitlesFiltersTurkishNormalizesUrlsAndTracksUtf8() {
         val sampleJson = """
         {
           "subtitles": [
-            {
-              "id": "4414982",
-              "url": "https://subs5.strem.io/en/download/subencoding-stremio-utf8/src-api/file/1952971600",
-              "SubEncoding": "UTF-8",
-              "lang": "eng",
-              "subtitleFileName": "TheGuard_2011_DoNE.EN.srt"
-            },
-            {
-              "id": "4414756",
-              "url": "https://subs5.strem.io/en/download/subencoding-stremio-utf8/src-api/file/1952971295",
-              "SubEncoding": "UTF-8",
-              "lang": "tur",
-              "subtitleFileName": "the.guard-done.srt"
-            },
-            {
-              "id": "4439402",
-              "url": "https://subs5.strem.io/en/download/subencoding-stremio-utf8/src-api/file/1952997096",
-              "SubEncoding": "UTF-8",
-              "lang": "tr",
-              "subtitleFileName": "The.Guard.2011.BluRay.720p.DTS.x264-CHD.srt"
-            }
+            {"id": "1", "url": "https://subs5.strem.io/en/download/subencoding-stremio-utf8/file/10", "lang": "eng", "subtitleFileName": "Movie.EN.srt"},
+            {"id": "2", "url": "https://subs5.strem.io/en/download/subencoding-stremio-utf8/file/11", "lang": "tur", "subtitleFileName": "movie.done.srt"},
+            {"id": "3", "url": "https://subsense.nepiraw.com/api/yify/proxy/test", "lang": "tr", "subtitleFileName": "Movie.BluRay.srt"},
+            {"id": "4", "url": "http://subdl.strem.top/invalid-addon-config.srt", "lang": "tr"}
           ],
-          "cacheMaxAge": 172800,
-          "staleRevalidate": 518400
+          "cacheMaxAge": 172800
         }
         """.trimIndent()
 
         val parsed = AppUtils.tryParseJson<OpenSubtitlesResponse>(sampleJson)
-        assertNotNull("OpenSubtitlesResponse failed to parse with unknown fields", parsed)
-        assertNotNull("Subtitles list should not be null", parsed?.subtitles)
-        assertEquals(3, parsed?.subtitles?.size)
+        val candidates = SubtitlesResolver.parseStremioSubtitles(parsed, sourceName = "OpenSubtitles", preferUtf8 = false)
 
-        val turkishSubs = parsed?.subtitles?.filter { sub ->
-            val lang = sub.lang?.lowercase()
-            lang == "tur" || lang == "tr" || lang == "turkish"
-        } ?: emptyList()
-
-        assertEquals(2, turkishSubs.size)
+        assertEquals(2, candidates.size)
+        assertTrue(candidates[0].url.endsWith("/file/11.srt"))
+        assertTrue(candidates[0].isUtf8)
+        assertEquals("https://subsense.nepiraw.com/api/yify/proxy/test?format=.srt", candidates[1].url)
+        assertNull(SubtitlesResolver.normalizeSubtitleUrl("https://subsource.strem.top/error-subtitle/x.srt"))
     }
 
     @Test
-    fun testLiveResolveTurkishSubtitlesForTheGuard() = runBlocking {
-        val collectedSubs = mutableListOf<SubtitleFile>()
-        SubtitlesResolver.resolveTurkishSubtitles(
-            imdbId = "tt1540133",
-            isMovie = true,
-            title = "The Guard",
-            callback = { sub ->
-                collectedSubs.add(sub)
-            }
-        )
-        assertTrue("Subtitles for The Guard should not be empty", collectedSubs.isNotEmpty())
-        assertTrue("Subtitles should end with .srt for ExoPlayer compatibility", collectedSubs.all { it.url.endsWith(".srt") || it.url.endsWith(".vtt") })
-        assertTrue("Subtitles should have clean Turkish label", collectedSubs.any { it.lang.startsWith("Turkish") || it.lang.startsWith("Türkçe") })
+    fun parseOpenSubtitlesRestJsonFiltersNonSrtUnzipsGzAndSortsByDownloads() {
+        val restJson = """
+        [
+          {"IDSubtitleFile": "207402", "SubFileName": "Matrix.BluRay.srt", "SubDownloadLink": "https://dl.opensubtitles.org/file/207402.gz", "SubDownloadsCnt": "5050", "SubFormat": "srt", "ISO639": "tr"},
+          {"IDSubtitleFile": "207403", "SubFileName": "Matrix.WEB-DL.srt", "SubDownloadLink": "https://dl.opensubtitles.org/file/207403.gz", "SubDownloadsCnt": "12000", "SubFormat": "srt", "ISO639": "tr"},
+          {"IDSubtitleFile": "999", "SubFileName": "ignored.sub", "SubDownloadLink": "https://dl.opensubtitles.org/file/999.gz", "SubDownloadsCnt": "99999", "SubFormat": "sub", "ISO639": "tr"}
+        ]
+        """.trimIndent()
+
+        val parsed = SubtitlesResolver.parseOpenSubtitlesRestJson(restJson)
+        assertEquals(2, parsed.size)
+        assertEquals(12000, parsed[0].downloads)
+        assertTrue(parsed[0].url.endsWith("/file/207403.srt"))
+        assertTrue(parsed[1].url.endsWith("/file/207402.srt"))
     }
 
     @Test
-    fun testLiveResolveTurkishSubtitlesWithTitleOnly() = runBlocking {
-        val collectedSubs = mutableListOf<SubtitleFile>()
-        SubtitlesResolver.resolveTurkishSubtitles(
-            title = "The Guard",
-            year = 2011,
-            isMovie = true,
-            callback = { sub ->
-                collectedSubs.add(sub)
-            }
+    fun rankDeduplicateAndLabelFormattingPreferUtf8ThenDownloads() {
+        val candidates = listOf(
+            SubtitleCandidate("https://a.test/1.srt", "OpenSubtitles", "Movie.BluRay.srt", downloads = 100, isUtf8 = false),
+            SubtitleCandidate("https://b.test/2.srt", "SubSense", "Movie.WEB-DL.srt", downloads = 0, isUtf8 = true),
+            SubtitleCandidate("https://a.test/1.srt", "OpenSubtitles", "Duplicate", downloads = 100, isUtf8 = false),
+            SubtitleCandidate("https://c.test/3.srt", "OpenSubtitles", "Movie.YTS.srt", downloads = 5000, isUtf8 = false)
         )
-        assertTrue("Subtitles resolved via title should not be empty", collectedSubs.isNotEmpty())
+        val ranked = SubtitlesResolver.rankAndDeduplicate(candidates)
+        assertEquals(listOf("https://b.test/2.srt", "https://c.test/3.srt", "https://a.test/1.srt"), ranked.map { it.url })
+        assertEquals("Turkish", SubtitlesResolver.formatLabel(ranked[0], 1, "Movie"))
+        assertEquals("Turkish (OpenSubtitles • YTS)", SubtitlesResolver.formatLabel(ranked[1], 2, "Movie"))
+        assertEquals("Turkish (OpenSubtitles • BluRay)", SubtitlesResolver.formatLabel(ranked[2], 3, "Movie"))
+    }
+
+    @Test
+    fun seriesSubtitleLookupSkipsWhenSeasonOrEpisodeMissing() = runBlocking {
+        var emitted = 0
+        SubtitlesResolver.resolveTurkishSubtitles(imdbId = "tt1540133", isMovie = false, season = 1, episode = null) {
+            emitted++
+        }
+        assertEquals(0, emitted)
     }
 }

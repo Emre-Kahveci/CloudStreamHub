@@ -81,5 +81,6 @@ internal class HubSourceMemo(
 
 internal object HubSourceMemoRegistry {
     val torrentio = HubSourceMemo()
+    val torrentsDb = HubSourceMemo()
     val yts = HubSourceMemo()
 }

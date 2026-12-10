@@ -314,8 +314,9 @@ class CloudStreamHub : MainAPI() {
                             isMovie = payload.isMovie,
                             season = payload.season,
                             episode = payload.episode,
-                            imdbId = payload.imdbId
-                        ).forEach(interceptedCallback)
+                            imdbId = payload.imdbId,
+                            onLinkFound = interceptedCallback
+                        )
                     } catch (e: CancellationException) { throw e } catch (_: Exception) {}
                 }
                 val elapsed = (System.nanoTime() - originStart) / 1_000_000
@@ -352,6 +353,19 @@ class CloudStreamHub : MainAPI() {
                             }
                         }
                     )
+                    if (torrentSourcesEnabled) {
+                        resolvers.add {
+                            HubSourceMemoRegistry.torrentsDb.resolve(
+                                listOf("torrentsdb", imdbId, payload.isMovie, payload.season,
+                                    payload.episode).joinToString(":")
+                            ) {
+                                val evidence = com.cloudstream.tr.core.resolvers.TorrentsDbResolver.resolveWithEvidence(
+                                    imdbId, payload.isMovie, payload.season, payload.episode
+                                )
+                                HubLookupOutcome(evidence.links, evidence.authoritativeEmpty)
+                            }
+                        }
+                    }
                     if (payload.isMovie && torrentSourcesEnabled) {
                         resolvers.add {
                             if (debridEnabled) {
@@ -420,7 +434,7 @@ class CloudStreamHub : MainAPI() {
                     val completed = HubProviderTimeout.resolve {
                         try {
                             val targetTitles = listOfNotNull(payload.title, payload.originalTitle).distinct()
-                            val searchQueries = targetTitles
+                            val searchQueries = (targetTitles + targetTitles.map { it.replace(Regex("""[:\-–—]"""), " ").replace(Regex("""\s+"""), " ").trim() })
                                 .filter { it.isNotBlank() }
                                 .distinctBy { it.trim().lowercase() }
                             val matched = HubMatchingEngine.findConfidentMatchFromSearches(
