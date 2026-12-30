@@ -8,18 +8,12 @@ import com.lagradost.cloudstream3.MainAPI
 object CloudStreamProviderRegistryAdapter {
 
     internal val knownProviderClasses = listOf(
-        "com.cloudstream.tr.hdfilmcehennemi.HDFilmCehennemi",
-        "com.cloudstream.tr.filmmakinesi.FilmMakinesi",
         "com.cloudstream.tr.kultfilmler.KultFilmler",
         "com.cloudstream.tr.sinemacx.SinemaCX",
-        "com.cloudstream.tr.hdfilmdelisi.HDFilmDelisi",
-        "com.cloudstream.tr.yesilcamtv.YesilCamTv",
         "com.cloudstream.tr.sezonlukdizi.SezonlukDizi",
         "com.cloudstream.tr.startv.StarTV",
         "com.cloudstream.tr.diziizle.DiziIzle",
-        "com.cloudstream.tr.diziyou.DiziYou",
         "com.cloudstream.tr.dizikorea.DiziKorea",
-        "com.cloudstream.tr.dizilla.Dizilla",
         "com.cloudstream.tr.fullhdfilmizlesene.FullHDFilmizlesene",
         "com.cloudstream.tr.animeler.Animeler"
     )

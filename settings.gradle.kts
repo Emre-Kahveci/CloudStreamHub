@@ -14,15 +14,29 @@ val ignoredDirs = listOf(
 )
 
 val disabled = listOf(
+    "AnimeciX",
+    "BelgeselX",
     "CizgiMax",
     "DDizi",
     "DiziLife",
     "DiziMom",
     "DiziPal",
+    "DiziYou",
+    "Dizigecesi",
+    "Dizilla",
+    "DramaDizilerim",
     "FilmHane",
+    "FilmMakinesi",
     "FilmModu",
+    "HDFilmCehennemi",
+    "HDFilmDelisi",
+    "JetFilmIzle",
+    "RareFilmm",
+    "SetFilmIzle",
     "Sinewix",
-    "TurkAnime"
+    "TurkAnime",
+    "WebDramaTurkey",
+    "YesilCamTv"
 )
 
 File(rootDir, ".").eachDir { dir ->

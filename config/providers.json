@@ -5,7 +5,7 @@
     {
       "name": "AnimeciX",
       "module": "AnimeciX",
-      "enabled": true,
+      "enabled": false,
       "language": "tr",
       "types": [
         "Anime"
@@ -59,7 +59,7 @@
     {
       "name": "BelgeselX",
       "module": "BelgeselX",
-      "enabled": true,
+      "enabled": false,
       "language": "tr",
       "types": [
         "Documentary"
@@ -161,7 +161,7 @@
     {
       "name": "FilmMakinesi",
       "module": "FilmMakinesi",
-      "enabled": true,
+      "enabled": false,
       "language": "tr",
       "types": [
         "Movie",
@@ -203,7 +203,8 @@
             "/film-izle/sayfa/"
           ]
         }
-      }
+      },
+      "disabledReason": "DISABLED_BLOCKED: Live probe returned HTTP 403 on canonical domain (filmmakinesi.to)."
     },
     {
       "name": "4KHDHub",
@@ -254,7 +255,7 @@
     {
       "name": "HDFilmCehennemi",
       "module": "HDFilmCehennemi",
-      "enabled": true,
+      "enabled": false,
       "language": "tr",
       "types": [
         "Movie",
@@ -300,7 +301,8 @@
             "/sayfa/"
           ]
         }
-      }
+      },
+      "disabledReason": "DISABLED_BLOCKED: Live probe timed out (8s) on canonical domain (hdfilmcehennemi.nl)."
     },
     {
       "name": "KultFilmler",
@@ -415,7 +417,7 @@
     {
       "name": "YesilCamTv",
       "module": "YesilCamTv",
-      "enabled": true,
+      "enabled": false,
       "language": "tr",
       "types": [
         "Movie"
@@ -459,7 +461,8 @@
             "/sayfa/"
           ]
         }
-      }
+      },
+      "disabledReason": "DISABLED_DEAD: Detail page returned HTTP 404 during live probe."
     },
     {
       "name": "TrtDizi",
@@ -619,7 +622,7 @@
     {
       "name": "DiziYou",
       "module": "DiziYou",
-      "enabled": true,
+      "enabled": false,
       "language": "tr",
       "types": [
         "TvSeries"
@@ -660,12 +663,13 @@
             "/tur/"
           ]
         }
-      }
+      },
+      "disabledReason": "DISABLED_BLOCKED: Live probe connection reset (TCP RST) on canonical domain (diziyou.one)."
     },
     {
       "name": "Dizilla",
       "module": "Dizilla",
-      "enabled": true,
+      "enabled": false,
       "language": "tr",
       "types": [
         "TvSeries"
@@ -710,7 +714,8 @@
             "/hakkimizda"
           ]
         }
-      }
+      },
+      "disabledReason": "DISABLED_BLOCKED: Live probe timed out (8s) on canonical domain (dizilla.now)."
     },
     {
       "name": "FullHDFilmizlesene",
@@ -822,7 +827,7 @@
     {
       "name": "JetFilmIzle",
       "module": "JetFilmIzle",
-      "enabled": true,
+      "enabled": false,
       "language": "tr",
       "types": [
         "Movie"
@@ -1095,7 +1100,7 @@
     {
       "name": "DramaDizilerim",
       "module": "DramaDizilerim",
-      "enabled": true,
+      "enabled": false,
       "language": "tr",
       "types": [
         "AsianDrama"
@@ -1144,7 +1149,7 @@
     {
       "name": "WebDramaTurkey",
       "module": "WebDramaTurkey",
-      "enabled": true,
+      "enabled": false,
       "language": "tr",
       "types": [
         "AsianDrama"
@@ -1245,7 +1250,7 @@
     {
       "name": "SetFilmIzle",
       "module": "SetFilmIzle",
-      "enabled": true,
+      "enabled": false,
       "language": "tr",
       "types": [
         "Movie",
@@ -1346,7 +1351,7 @@
     {
       "name": "HDFilmDelisi",
       "module": "HDFilmDelisi",
-      "enabled": true,
+      "enabled": false,
       "language": "tr",
       "types": [
         "Movie"
@@ -1389,12 +1394,13 @@
             "/giris"
           ]
         }
-      }
+      },
+      "disabledReason": "DISABLED_BLOCKED: Live probe returned HTTP 403 on canonical domain (hdfilmdelisi.one)."
     },
     {
       "name": "Dizigecesi",
       "module": "Dizigecesi",
-      "enabled": true,
+      "enabled": false,
       "language": "tr",
       "types": [
         "TvSeries",
@@ -1444,7 +1450,7 @@
     {
       "name": "RareFilmm",
       "module": "RareFilmm",
-      "enabled": true,
+      "enabled": false,
       "language": "tr",
       "types": [
         "Movie"

@@ -71,8 +71,12 @@ class TorrentResolversTest {
     @Test
     fun streamMappingEnforcesIndicesHashesSeedsDvTagsDirectUrlsAndSourcePrefix() = runBlocking {
         val links = TorrentioResolver.mapStreams(listOf(
-            stream(7, "Movie 2160p DOVI [2.1 GB]\n👤 120"),
-            stream(null, "Movie.2160p.REMUX"),
+            stream(7, "Movie 2160p DOVI HDR [2.1 GB]\n👤 120"),
+            stream(null, "Movie.2160p.WEB-DL"),
+            stream(8, "Movie 2160p DOVI [2.1 GB]\n👤 120"), // pure DV dropped in P2P
+            stream(9, "Movie 2160p REMUX [45.0 GB]\n👤 120"), // REMUX & >15GB dropped in P2P
+            stream(10, "Movie 1080p WEB-DL [3.0 GB]\n👤 8"), // <20 seeds dropped in P2P
+            stream(11, "Movie 1080p Tigole [3.0 GB]\n👤 80"), // zlib group dropped
             stream(-1),
             stream().copy(infoHash = "invalid&index=1"),
             stream(3, "Movie 2160p (0 seeds)"),
@@ -85,6 +89,13 @@ class TorrentResolversTest {
         assertTrue(links[1].url.contains("&index=0&") && links[1].name.contains("seeds unknown") && !links[1].name.contains("[DV]"))
         assertEquals(ExtractorLinkType.VIDEO, links[2].type)
         assertEquals(1080, links[2].quality)
+
+        // Debrid mode preserves REMUX, pure DV, and large files
+        val debridLinks = TorrentioResolver.mapStreams(listOf(
+            stream(8, "Movie 2160p DOVI [2.1 GB]\n👤 5"),
+            stream(9, "Movie 2160p REMUX [45.0 GB]\n👤 5")
+        ), hasDebrid = true)
+        assertEquals(2, debridLinks.size)
     }
 
     @Test

@@ -87,12 +87,8 @@ internal suspend fun <T> firstNonEmptyMirror(fetchers: List<suspend () -> List<T
 object YtsResolver {
     private val mirrors = listOf(
         "https://yts.gg",
-        "https://en.yts.lu",
         "https://yts.bz",
-        "https://yts.lt",
-        "https://yts.mx",
-        "https://web.yts.gg",
-        "https://yts.do"
+        "https://yts.lt"
     )
 
     suspend fun resolve(imdbId: String, isMovie: Boolean): List<ExtractorLink> {

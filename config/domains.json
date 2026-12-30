@@ -194,7 +194,9 @@
       "canonical": "https://4khdhub.one",
       "allowedHosts": [
         "4khdhub.one",
-        "www.4khdhub.one"
+        "www.4khdhub.one",
+        "4khdhub.lol",
+        "www.4khdhub.lol"
       ],
       "expectedMarkers": [
         "4KHDHub",

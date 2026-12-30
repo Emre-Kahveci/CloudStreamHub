@@ -306,42 +306,57 @@ object SubtitlesResolver {
         val type = if (isMovie) "movie" else "series"
         val idPath = if (isMovie) resolvedId else "$resolvedId:$season:$episode"
 
-        val allCandidates = coroutineScope {
+        val emittedUrls = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<String, Boolean>())
+        val emittedCount = java.util.concurrent.atomic.AtomicInteger(0)
+
+        suspend fun emitBatch(candidates: List<SubtitleCandidate>) {
+            val ranked = rankAndDeduplicate(candidates)
+            for (candidate in ranked) {
+                if (emittedCount.get() >= MAX_SUBTITLES_EMITTED) break
+                if (!emittedUrls.add(candidate.url)) continue
+                val idx = emittedCount.incrementAndGet()
+                if (idx > MAX_SUBTITLES_EMITTED) break
+                val label = formatLabel(candidate, idx, title)
+                callback(newSubtitleFile(label, candidate.url))
+            }
+        }
+
+        coroutineScope {
             val jobs = listOf(
                 async {
-                    fetchStremioProvider(
-                        baseUrl = OPENSUBTITLES_V3_BASE,
-                        sourceName = "OpenSubtitles",
-                        type = type,
-                        idPath = idPath,
-                        preferUtf8 = true
+                    emitBatch(
+                        fetchStremioProvider(
+                            baseUrl = OPENSUBTITLES_V3_BASE,
+                            sourceName = "OpenSubtitles",
+                            type = type,
+                            idPath = idPath,
+                            preferUtf8 = true
+                        )
                     )
                 },
                 async {
-                    fetchStremioProvider(
-                        baseUrl = SUBSENSE_TR_BASE,
-                        sourceName = "SubSense",
-                        type = type,
-                        idPath = idPath,
-                        preferUtf8 = true
+                    emitBatch(
+                        fetchStremioProvider(
+                            baseUrl = SUBSENSE_TR_BASE,
+                            sourceName = "SubSense",
+                            type = type,
+                            idPath = idPath,
+                            preferUtf8 = true
+                        )
                     )
                 },
                 async {
-                    fetchOpenSubtitlesRest(
-                        imdbId = resolvedId,
-                        isMovie = isMovie,
-                        season = season,
-                        episode = episode
+                    emitBatch(
+                        fetchOpenSubtitlesRest(
+                            imdbId = resolvedId,
+                            isMovie = isMovie,
+                            season = season,
+                            episode = episode
+                        )
                     )
                 }
             )
-            jobs.awaitAll().flatten()
-        }
-
-        val ranked = rankAndDeduplicate(allCandidates)
-        ranked.forEachIndexed { idx, candidate ->
-            val label = formatLabel(candidate, idx + 1, title)
-            callback(newSubtitleFile(label, candidate.url))
+            jobs.awaitAll()
         }
     }
 }

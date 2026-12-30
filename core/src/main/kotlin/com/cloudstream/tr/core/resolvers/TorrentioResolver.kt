@@ -140,20 +140,21 @@ object TorrentioResolver {
                 return@mapNotNull null
             }
 
-            // Filter out QxR Matroska releases: subtitle tracks use zlib compression, crashing Android ExoPlayer (3001)
-            if (Regex("""\b(QxR)\b""", RegexOption.IGNORE_CASE).containsMatchIn(rawTitle)) {
+            // Filter out Matroska releases known to use zlib-compressed subtitle tracks, crashing Android ExoPlayer (3001)
+            if (Regex("""\b(QxR|UTR|Tigole|Joy|Vyndros)\b""", RegexOption.IGNORE_CASE).containsMatchIn(rawTitle)) {
                 return@mapNotNull null
             }
 
             val seedCount = reportedSeeds(rawTitle)
             val isDirectUrl = stream.url?.let { it.startsWith("https://", true) || it.startsWith("http://", true) } == true
-            val effectiveMinSeeds = if (hasDebrid || isDirectUrl) 0 else DebridConfig.minSeeds
+            val isP2p = !hasDebrid && !isDirectUrl
+            val effectiveMinSeeds = if (isP2p) DebridConfig.minSeeds else 0
             if (seedCount != null && seedCount < effectiveMinSeeds) return@mapNotNull null
 
             val sizeMatch = Regex("""\b(\d+(?:\.\d+)?\s*[GgMm]B)\b""").find(rawTitle)
             val size = sizeMatch?.groupValues?.get(1) ?: ""
 
-            if (DebridConfig.maxTorrentSizeGb > 0 && size.isNotBlank()) {
+            if (isP2p && DebridConfig.maxTorrentSizeGb > 0 && size.isNotBlank()) {
                 val sizeGb = if (size.contains("MB", ignoreCase = true)) {
                     (size.replace(Regex("""[^\d\.]"""), "").toDoubleOrNull() ?: 0.0) / 1024.0
                 } else {
@@ -169,6 +170,12 @@ object TorrentioResolver {
             val isDV = Regex("""(?i)(?:\bDV\b|\bDOVI\b|\bDolby[ ._-]?Vision\b)""").containsMatchIn(rawTitle)
             val isHDR10Plus = rawTitle.contains("HDR10+", ignoreCase = true)
             val isHDR = rawTitle.contains("HDR", ignoreCase = true) && !isHDR10Plus
+
+            // Without Debrid, drop P2P REMUX (stalls/timeouts) and pure DV-only releases (ExoPlayer 4001).
+            if (isP2p) {
+                if (isRemux) return@mapNotNull null
+                if (isDV && !isHDR && !isHDR10Plus) return@mapNotNull null
+            }
             val isTrueHD = rawTitle.contains("TrueHD", ignoreCase = true)
             val isDtsHdMa = rawTitle.contains("DTS-HD MA", ignoreCase = true) || rawTitle.contains("DTS-HD", ignoreCase = true)
             val isAtmos = rawTitle.contains("Atmos", ignoreCase = true)

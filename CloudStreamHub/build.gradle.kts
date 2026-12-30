@@ -1,4 +1,4 @@
-version = 43
+version = 44
 
 dependencies {
     // Official host SDK: compile-only; host player/action classes stay in CloudStream.
@@ -19,18 +19,12 @@ cloudstream {
 // Dead/unsupported modules (with disabledReason in config/providers.json) are excluded so
 // Hub federation slots are not wasted on unreachable sites.
 val bundledProviderModules = listOf(
-    "FilmMakinesi",
-    "HDFilmCehennemi",
     "SinemaCX",
     "SezonlukDizi",
     "StarTV",
     "DiziIzle",
     "KultFilmler",
-    "Dizilla",
-    "DiziYou",
-    "HDFilmDelisi",
     "DiziKorea",
-    "YesilCamTv",
     "FullHDFilmizlesene",
     "Animeler"
 )

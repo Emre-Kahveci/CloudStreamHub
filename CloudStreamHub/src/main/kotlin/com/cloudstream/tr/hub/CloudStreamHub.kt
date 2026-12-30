@@ -530,8 +530,7 @@ class CloudStreamHub : MainAPI() {
                                                         com.cloudstream.tr.core.network.ValidationStatus.INVALID -> preflightInvalid.incrementAndGet()
                                                         com.cloudstream.tr.core.network.ValidationStatus.INDETERMINATE -> preflightIndeterminate.incrementAndGet()
                                                     }
-                                                    if (result.isValid ||
-                                                        result.status == com.cloudstream.tr.core.network.ValidationStatus.INDETERMINATE) {
+                                                    if (result.isValid) {
                                                         val tagged = ExtractorLink(
                                                             source = provider.name,
                                                             name = ProviderModels.formatSourceTitle(
@@ -625,7 +624,7 @@ class CloudStreamHub : MainAPI() {
                         provider = provider.name,
                         stage = DiagnosticStage.LOAD,
                         category = DiagnosticCategory.NETWORK,
-                        message = "Federation result: provider timed out after 30 seconds; previously emitted links retained."
+                        message = "Federation result: provider timed out; previously emitted links retained."
                     )
                 },
                 onLinkFound = { link ->

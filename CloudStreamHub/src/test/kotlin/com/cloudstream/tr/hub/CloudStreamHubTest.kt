@@ -76,13 +76,15 @@ class CloudStreamHubTest {
             .toSet()
 
         val activeBundled = setOf(
-            "FilmMakinesi", "HDFilmCehennemi", "SinemaCX", "SezonlukDizi", "StarTV",
-            "DiziIzle", "KultFilmler", "Dizilla", "DiziYou", "HDFilmDelisi",
-            "DiziKorea", "YesilCamTv", "FullHDFilmizlesene", "Animeler"
+            "SinemaCX", "SezonlukDizi", "StarTV", "DiziIzle",
+            "KultFilmler", "DiziKorea", "FullHDFilmizlesene", "Animeler"
         )
         assertTrue(providerNames.containsAll(activeBundled))
         assertFalse(providerNames.contains("JetFilmIzle"))
         assertFalse(providerNames.contains("AnimeciX"))
+        assertFalse(providerNames.contains("HDFilmCehennemi"))
+        assertFalse(providerNames.contains("Dizilla"))
+        assertFalse(providerNames.contains("FilmMakinesi"))
 
         // Regression guard: minSeedsSpinner must preserve 1 Seeder (0) and 3 Seeder (1), only falling back on unknown values.
         val seedValues = listOf(1, 3, 5, 10, 20)
