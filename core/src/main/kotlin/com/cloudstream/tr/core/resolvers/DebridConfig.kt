@@ -21,8 +21,8 @@ object DebridConfig {
     var enableTorrentSources: Boolean = true
     var prioritizeDirectCdn: Boolean = true
     var audioPreference: String = "ALL" // "ALL", "TR_DUB", "ORIGINAL"
-    var minSeeds: Int = 20
-    var maxTorrentSizeGb: Int = 15 // 0 = unlimited
+    var minSeeds: Int = 10
+    var maxTorrentSizeGb: Int = 20 // 0 = unlimited
     var torrServerUrl: String = "http://127.0.0.1:8080"
 
     fun initFromPreferences(context: Context) {
@@ -34,8 +34,8 @@ object DebridConfig {
             enableTorrentSources = prefs.getBoolean(KEY_ENABLE_TORRENT, true)
             prioritizeDirectCdn = prefs.getBoolean(KEY_PRIORITIZE_CDN, true)
             audioPreference = prefs.getString(KEY_AUDIO_PREF, "ALL") ?: "ALL"
-            minSeeds = prefs.getInt(KEY_MIN_SEEDS, 20).coerceAtLeast(1)
-            maxTorrentSizeGb = prefs.getInt(KEY_MAX_TORRENT_SIZE_GB, 15).coerceAtLeast(0)
+            minSeeds = prefs.getInt(KEY_MIN_SEEDS, 10).coerceAtLeast(1)
+            maxTorrentSizeGb = prefs.getInt(KEY_MAX_TORRENT_SIZE_GB, 20).coerceAtLeast(0)
             torrServerUrl = prefs.getString(KEY_TORRSERVER_URL, "http://127.0.0.1:8080") ?: "http://127.0.0.1:8080"
         } catch (_: Exception) {}
     }
@@ -48,8 +48,8 @@ object DebridConfig {
         enableTorrents: Boolean,
         prioritizeCdn: Boolean,
         audioPref: String,
-        minimumSeeds: Int = 20,
-        maxSizeGb: Int = 15,
+        minimumSeeds: Int = 10,
+        maxSizeGb: Int = 20,
         torrServer: String = "http://127.0.0.1:8080"
     ) {
         try {

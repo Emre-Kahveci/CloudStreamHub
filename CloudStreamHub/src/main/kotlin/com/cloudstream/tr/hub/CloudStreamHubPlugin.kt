@@ -122,10 +122,10 @@ class CloudStreamHubPlugin : Plugin() {
             setPadding(0, 16, 0, 0)
         }
         val seedValues = listOf(1, 3, 5, 10, 20)
-        val seedLabels = listOf("1 Seeder (Tümü)", "3 Seeder (Düşük)", "5 Seeder (Orta)", "10 Seeder (Hızlı)", "20 Seeder (Önerilen)")
+        val seedLabels = listOf("1 Seeder (Tümü)", "3 Seeder (Düşük)", "5 Seeder (Orta)", "10 Seeder (Önerilen)", "20 Seeder (Çok Hızlı)")
         val minSeedsSpinner = Spinner(themedContext).apply {
             adapter = ArrayAdapter(themedContext, android.R.layout.simple_spinner_dropdown_item, seedLabels)
-            setSelection(selectSpinnerIndex(DebridConfig.minSeeds, seedValues, fallbackIndex = 4))
+            setSelection(selectSpinnerIndex(DebridConfig.minSeeds, seedValues, fallbackIndex = 3))
         }
 
         val maxSizeLabel = TextView(themedContext).apply {
@@ -133,8 +133,8 @@ class CloudStreamHubPlugin : Plugin() {
             textSize = 14f
             setPadding(0, 16, 0, 0)
         }
-        val sizeValues = listOf(0, 5, 10, 15, 25, 40)
-        val sizeLabels = listOf("Limitsiz (REMUX Dahil)", "Maksimum 5 GB", "Maksimum 10 GB", "Maksimum 15 GB (Önerilen)", "Maksimum 25 GB", "Maksimum 40 GB")
+        val sizeValues = listOf(0, 5, 10, 15, 20, 25, 40)
+        val sizeLabels = listOf("Limitsiz (REMUX Dahil)", "Maksimum 5 GB", "Maksimum 10 GB", "Maksimum 15 GB", "Maksimum 20 GB (Önerilen)", "Maksimum 25 GB", "Maksimum 40 GB")
         val maxSizeSpinner = Spinner(themedContext).apply {
             adapter = ArrayAdapter(themedContext, android.R.layout.simple_spinner_dropdown_item, sizeLabels)
             setSelection(sizeValues.indexOf(DebridConfig.maxTorrentSizeGb).coerceAtLeast(0))

@@ -433,11 +433,17 @@ class CloudStreamHub : MainAPI() {
                 resolver = { provider, emitLink ->
                     val completed = HubProviderTimeout.resolve {
                         try {
-                            val targetTitles = listOfNotNull(payload.title, payload.originalTitle).distinct()
+                            val rawTitles = listOfNotNull(payload.title, payload.originalTitle).distinct()
+                            val baseTitles = rawTitles.mapNotNull { t ->
+                                t.substringBefore(" - ").trim().takeIf { it.length >= 4 && it != t }
+                            }
+                            val targetTitles = (rawTitles + baseTitles).distinct()
                             val searchQueries = (
-                                targetTitles +
-                                targetTitles.map { ProviderModels.foldTurkishAscii(it) } +
-                                targetTitles.map { it.replace(Regex("""[:\-–—]"""), " ").replace(Regex("""\s+"""), " ").trim() }
+                                rawTitles +
+                                rawTitles.map { ProviderModels.foldTurkishAscii(it) } +
+                                baseTitles +
+                                baseTitles.map { ProviderModels.foldTurkishAscii(it) } +
+                                rawTitles.map { it.replace(Regex("""[:\-–—]"""), " ").replace(Regex("""\s+"""), " ").trim() }
                             )
                                 .filter { it.isNotBlank() }
                                 .distinctBy { it.trim().lowercase() }

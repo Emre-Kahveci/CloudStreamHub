@@ -1,4 +1,4 @@
-version = 46
+version = 47
 
 dependencies {
     // Official host SDK: compile-only; host player/action classes stay in CloudStream.

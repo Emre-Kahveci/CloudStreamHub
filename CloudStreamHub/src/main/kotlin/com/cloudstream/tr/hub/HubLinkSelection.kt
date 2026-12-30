@@ -38,21 +38,21 @@ internal object HubCandidateBudget {
 
 /** Total federation time budget: prevents N provider groups each taking long timeouts. */
 internal object HubSourceBudget {
-    const val TORRENT_DISCOVERY_MS = 12_000L
-    const val DIRECT_DISCOVERY_MS = 10_000L
+    const val TORRENT_DISCOVERY_MS = 18_000L
+    const val DIRECT_DISCOVERY_MS = 14_000L
     suspend fun run(limitMs: Long, block: suspend () -> Unit): Boolean =
         withTimeoutOrNull(limitMs) { block(); true } ?: false
 }
 
 internal object HubFederationBudget {
-    const val DEFAULT_MS = 18_000L
+    const val DEFAULT_MS = 25_000L
 
     suspend fun run(budgetMs: Long = DEFAULT_MS, block: suspend () -> Unit): Boolean =
         withTimeoutOrNull(budgetMs) { block(); true } ?: false
 }
 
 internal object HubProviderTimeout {
-    suspend fun resolve(timeoutMillis: Long = 12_000L, block: suspend () -> Unit): Boolean {
+    suspend fun resolve(timeoutMillis: Long = 15_000L, block: suspend () -> Unit): Boolean {
         return withTimeoutOrNull(timeoutMillis) { block(); true } ?: false
     }
 }

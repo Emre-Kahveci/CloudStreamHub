@@ -55,7 +55,7 @@ internal object HubAdaptiveTimeout {
     private data class Sample(var millis: Long, var failures: Int)
     private val samples = ConcurrentHashMap<String, Sample>()
 
-    @Synchronized fun limit(origin: String, baselineMs: Long, minMs: Long = 8_000L, maxMs: Long = 35_000L): Long {
+    @Synchronized fun limit(origin: String, baselineMs: Long, minMs: Long = 12_000L, maxMs: Long = 35_000L): Long {
         val sample = samples[origin] ?: return baselineMs.coerceIn(minMs, maxMs)
         if (sample.failures >= 2) return (baselineMs * 3 / 4).coerceIn(minMs, maxMs)
         return (sample.millis * 2 + 5_000L).coerceIn(minMs, maxMs)

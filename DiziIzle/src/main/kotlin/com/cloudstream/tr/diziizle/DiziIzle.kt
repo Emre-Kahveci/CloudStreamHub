@@ -120,7 +120,7 @@ class DiziIzle : MainAPI() {
         val candidate = Regex("""["']?file["']?\s*:\s*("(?:\\.|[^"\\])*")""")
             .find(html)?.groupValues?.get(1)
             ?.let { runCatching { AppUtils.parseJson<String>(it) }.getOrNull() }
-            ?: Regex("""https:\\?/\\?/video\.twimg\.com[^"'\\s<>]+\.m3u8(?:\?[^"'\\s<>]*)?""")
+            ?: Regex("""https:\\?/\\?/video\.twimg\.com[^"'\s<>]+\.m3u8(?:\?[^"'\s<>]*)?""")
                 .find(html)?.value?.replace("\\/", "/")
             ?: return null
         val uri = runCatching { URI(candidate) }.getOrNull() ?: return null
@@ -128,6 +128,12 @@ class DiziIzle : MainAPI() {
             uri.scheme == "https" && uri.host == "video.twimg.com" && uri.userInfo == null &&
                 (uri.port == -1 || uri.port == 443) && uri.path.endsWith(".m3u8") && uri.fragment == null
         }
+    }
+
+    fun parseYoutubeUrl(html: String): String? {
+        val id = Regex("""https:\\?/\\?/(?:www\.)?youtube\.com\\?/embed\\?/([A-Za-z0-9_-]{11})""")
+            .find(html)?.groupValues?.get(1) ?: return null
+        return "https://www.youtube.com/watch?v=$id"
     }
 
     internal suspend fun masterLink(url: String): ExtractorLink = newExtractorLink(
@@ -145,9 +151,14 @@ class DiziIzle : MainAPI() {
         if (!Regex("^/[^/]+/bolum-\\d+/?$").matches(path)) return false
         val episodeUrl = "$mainUrl$path"
         val playerUrl = parsePlayerUrl(app.get(episodeUrl).document) ?: return false
-        val hls = parseHls(app.get(playerUrl, referer = episodeUrl).text) ?: return false
-        // Keep the master intact: its audio group is lost when only video variants are emitted.
-        callback(masterLink(hls))
-        return true
+        val playerHtml = app.get(playerUrl, referer = episodeUrl).text
+        val hls = parseHls(playerHtml)
+        if (hls != null) {
+            // Keep the master intact: its audio group is lost when only video variants are emitted.
+            callback(masterLink(hls))
+            return true
+        }
+        val ytUrl = parseYoutubeUrl(playerHtml) ?: return false
+        return loadExtractor(ytUrl, episodeUrl, subtitleCallback, callback)
     }
 }
