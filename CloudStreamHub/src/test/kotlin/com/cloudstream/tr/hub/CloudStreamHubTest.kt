@@ -188,5 +188,11 @@ class CloudStreamHubTest {
         assertNull(HubMatchingEngine.findConfidentMatch(listOf(matrixReloaded), listOf("Matrix"), isMovie = true))
         assertNull(HubMatchingEngine.findConfidentMatch(listOf(matrixOriginal), listOf("The Matrix Reloaded"), isMovie = true))
         assertNull(HubMatchingEngine.findConfidentMatch(listOf(itChapterTwo), listOf("It"), isMovie = true))
+
+        // Turkish I/İ folding & season suffix stripping
+        val recepAscii = hub.newMovieSearchResponse("Recep Ivedik 8", "https://site.com/r8", TvType.Movie)
+        assertNotNull(HubMatchingEngine.findConfidentMatch(listOf(recepAscii), listOf("Recep İvedik 8"), isMovie = true))
+        val esrefSeason = hub.newTvSeriesSearchResponse("Eşref Tek 1 Sezon", "https://site.com/et", TvType.TvSeries)
+        assertNotNull(HubMatchingEngine.findConfidentMatch(listOf(esrefSeason), listOf("Eşref Tek"), isMovie = false))
     }
 }

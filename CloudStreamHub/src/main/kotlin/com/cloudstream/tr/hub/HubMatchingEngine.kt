@@ -79,6 +79,15 @@ object HubMatchingEngine {
      * Returns null if no candidate reaches the confidence threshold (>= 0.80).
      * NEVER falls back to an arbitrary first result.
      */
+    private fun normalizeForMatch(raw: String): String {
+        val folded = ProviderModels.foldTurkishAscii(ProviderModels.normalizeTitle(raw))
+        return folded
+            .replace(Regex("""\b\d+\s*sezon\b"""), "")
+            .replace(Regex("""\bseason\s*\d+\b"""), "")
+            .replace(Regex("""\s+"""), " ")
+            .trim()
+    }
+
     fun findConfidentMatch(
         candidates: List<SearchResponse>,
         targetTitles: List<String>,
@@ -88,12 +97,13 @@ object HubMatchingEngine {
     ): SearchResponse? {
         if (candidates.isEmpty() || targetTitles.isEmpty()) return null
 
-        val normTargets = targetTitles.map { ProviderModels.normalizeTitle(it) }
+        val normTargets = targetTitles.map { normalizeForMatch(it) }.filter { it.isNotBlank() }
+        if (normTargets.isEmpty()) return null
         var bestCandidate: SearchResponse? = null
         var highestScore = 0.0
 
         for (item in candidates) {
-            val normName = ProviderModels.normalizeTitle(item.name)
+            val normName = normalizeForMatch(item.name)
             var bestTitleScore = 0.0
 
             for (normTarget in normTargets) {
@@ -171,7 +181,7 @@ object HubMatchingEngine {
     private fun hasDelimitedTitleAlias(title: String, phrase: String): Boolean {
         if (phrase.isBlank() || (!phrase.contains(' ') && phrase.length < 6)) return false
         val segments = title.split(Regex("\\s[-–—|/]\\s"))
-            .map(ProviderModels::normalizeTitle)
+            .map(::normalizeForMatch)
         return segments.any { it == phrase } && segments.none { it.startsWith("$phrase ") }
     }
 }

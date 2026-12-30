@@ -84,7 +84,7 @@ class TorrentResolversTest {
         ), hasDebrid = false, sourceName = "TorrentsDB", displayPrefix = "TorrentsDB • ")
 
         assertEquals(3, links.size)
-        assertTrue(links[0].url.contains("&index=7&") && links[0].name.startsWith("TorrentsDB • ") && links[0].name.contains("[DV]"))
+        assertTrue(links[0].url.contains("&index=7&") && links[0].name.startsWith("TorrentsDB • ") && links[0].name.contains("[DV/HDR]") && !links[0].name.contains("Just Player"))
         assertEquals("TorrentsDB", links[0].source)
         assertTrue(links[1].url.contains("&index=0&") && links[1].name.contains("seeds unknown") && !links[1].name.contains("[DV]"))
         assertEquals(ExtractorLinkType.VIDEO, links[2].type)

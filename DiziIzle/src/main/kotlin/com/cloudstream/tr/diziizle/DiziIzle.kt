@@ -117,11 +117,14 @@ class DiziIzle : MainAPI() {
     }
 
     fun parseHls(html: String): String? {
-        val quoted = Regex("""["']?file["']?\s*:\s*("(?:\\.|[^"\\])*")""")
-            .find(html)?.groupValues?.get(1) ?: return null
-        val url = runCatching { AppUtils.parseJson<String>(quoted) }.getOrNull() ?: return null
-        val uri = runCatching { URI(url) }.getOrNull() ?: return null
-        return url.takeIf {
+        val candidate = Regex("""["']?file["']?\s*:\s*("(?:\\.|[^"\\])*")""")
+            .find(html)?.groupValues?.get(1)
+            ?.let { runCatching { AppUtils.parseJson<String>(it) }.getOrNull() }
+            ?: Regex("""https:\\?/\\?/video\.twimg\.com[^"'\\s<>]+\.m3u8(?:\?[^"'\\s<>]*)?""")
+                .find(html)?.value?.replace("\\/", "/")
+            ?: return null
+        val uri = runCatching { URI(candidate) }.getOrNull() ?: return null
+        return candidate.takeIf {
             uri.scheme == "https" && uri.host == "video.twimg.com" && uri.userInfo == null &&
                 (uri.port == -1 || uri.port == 443) && uri.path.endsWith(".m3u8") && uri.fragment == null
         }

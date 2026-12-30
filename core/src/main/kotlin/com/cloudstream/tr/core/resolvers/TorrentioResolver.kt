@@ -184,9 +184,10 @@ object TorrentioResolver {
 
             var tags = ""
             if (isRemux) tags += " [REMUX]"
-            if (isDV) tags += " [DV] [Dolby Vision]" + (if (!hasDebrid) " ⚠️(Just Player)" else "")
-            if (isHDR10Plus) tags += " [HDR10+]"
-            else if (isHDR) tags += " [HDR]"
+            if (isDV && (isHDR || isHDR10Plus)) tags += " [DV/HDR]"
+            else if (isDV) tags += " [DV] [Dolby Vision]" + (if (!hasDebrid) " ⚠️(Just Player)" else "")
+            if (isHDR10Plus && !isDV) tags += " [HDR10+]"
+            else if (isHDR && !isDV) tags += " [HDR]"
 
             if (isTrueHD && isAtmos && is71) tags += " [TrueHD Atmos 7.1]"
             else if (isDtsHdMa && is71) tags += " [DTS-HD MA 7.1]"

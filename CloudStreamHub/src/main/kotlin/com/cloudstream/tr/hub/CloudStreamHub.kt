@@ -434,7 +434,11 @@ class CloudStreamHub : MainAPI() {
                     val completed = HubProviderTimeout.resolve {
                         try {
                             val targetTitles = listOfNotNull(payload.title, payload.originalTitle).distinct()
-                            val searchQueries = (targetTitles + targetTitles.map { it.replace(Regex("""[:\-–—]"""), " ").replace(Regex("""\s+"""), " ").trim() })
+                            val searchQueries = (
+                                targetTitles +
+                                targetTitles.map { ProviderModels.foldTurkishAscii(it) } +
+                                targetTitles.map { it.replace(Regex("""[:\-–—]"""), " ").replace(Regex("""\s+"""), " ").trim() }
+                            )
                                 .filter { it.isNotBlank() }
                                 .distinctBy { it.trim().lowercase() }
                             val matched = HubMatchingEngine.findConfidentMatchFromSearches(

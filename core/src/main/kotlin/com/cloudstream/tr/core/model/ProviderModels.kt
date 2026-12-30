@@ -49,6 +49,32 @@ object ProviderModels {
     }
 
     /**
+     * Folds Turkish diacritics (İ/ı/ğ/ü/ş/ö/ç) to ASCII equivalents for provider search fallbacks
+     * and locale-independent title matching (prevents Turkish I -> ı vs İ -> i mismatches).
+     */
+    fun foldTurkishAscii(input: String): String {
+        val sb = StringBuilder(input.length)
+        for (ch in input) {
+            when (ch) {
+                'İ' -> sb.append('I')
+                'ı' -> sb.append('i')
+                'Ğ' -> sb.append('G')
+                'ğ' -> sb.append('g')
+                'Ü' -> sb.append('U')
+                'ü' -> sb.append('u')
+                'Ş' -> sb.append('S')
+                'ş' -> sb.append('s')
+                'Ö' -> sb.append('O')
+                'ö' -> sb.append('o')
+                'Ç' -> sb.append('C')
+                'ç' -> sb.append('c')
+                else -> sb.append(ch)
+            }
+        }
+        return sb.toString()
+    }
+
+    /**
      * Deduplicates search results across multiple queries or providers by URL and compound key
      * (normalized title + year + type) so remakes and cross-type titles are preserved.
      */

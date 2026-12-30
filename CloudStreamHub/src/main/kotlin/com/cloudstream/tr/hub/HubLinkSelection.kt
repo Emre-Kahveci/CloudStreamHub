@@ -166,11 +166,19 @@ internal object HubTorrentSelector {
         // Releases with zlib compressed subtitle tracks cause ExoPlayer ParserException (3001)
         if (isZlibGroup) score = -99999
 
-        // Prioritize HDR10/Atmos (standard HEVC Main 10) for ExoPlayer hardware decoding compatibility.
-        // Pure DV Profile 8 causes format_supported=NO_EXCEEDS_CAPABILITIES (4001) in Android MediaCodec.
-        if (isHdr && !isDv) score += 120
-        if (isDv && !isHdr) score -= 250
-        else if (isDv) score -= 50
+        // Prioritize ExoPlayer-native SDR/HDR10 + standard audio over DV and lossless 7.1 in AUTO/COMPATIBLE.
+        // Pure DV causes 4001 NO_EXCEEDS_CAPABILITIES; DV+HDR / TrueHD / DTS-X often require Just Player.
+        val hasLossless71 = Regex("""\b(truehd|dts-hd|dts-x)\b""").containsMatchIn(name)
+        if (profile != HubPerformanceSettings.FEATURE) {
+            if (!isDv && !hasLossless71) score += 300
+            if (isHdr && !isDv) score += 120
+            if (isDv && !isHdr) score -= 350
+            else if (isDv) score -= 220
+            if (hasLossless71) score -= 180
+        } else {
+            if (isHdr && !isDv) score += 120
+            if (isDv && !isHdr) score -= 100
+        }
 
         if (profile == HubPerformanceSettings.COMPATIBLE && demanding) score -= 90
 
