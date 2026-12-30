@@ -1,28 +1,35 @@
 package com.cloudstream.tr.hub
 
-import android.app.AlertDialog
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import com.lagradost.cloudstream3.ErrorLoadingException
-import com.lagradost.cloudstream3.actions.temp.VlcPackage
+import com.lagradost.cloudstream3.actions.OpenInAppAction
+import com.lagradost.cloudstream3.actions.updateDurationAndPosition
 import com.lagradost.cloudstream3.ui.player.Torrent
 import com.lagradost.cloudstream3.ui.result.LinkLoadingResult
 import com.lagradost.cloudstream3.ui.result.ResultEpisode
+import com.lagradost.cloudstream3.utils.DataStoreHelper.getViewPos
 import com.lagradost.cloudstream3.utils.ExtractorLinkType
 import com.lagradost.cloudstream3.utils.ExtractorLink
 import com.lagradost.cloudstream3.utils.txt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import java.net.URI
-import kotlin.coroutines.resume
 
 /** Uses the host torrent server, while VLC handles demuxing and decoding. */
-class HubTorrentVlcAction : VlcPackage() {
+class HubTorrentVlcAction : OpenInAppAction(
+    appName = txt("VLC (Torrent)"),
+    packageName = "org.videolan.vlc",
+    intentClass = "org.videolan.vlc.gui.video.VideoPlayerActivity",
+    action = Intent.ACTION_VIEW
+) {
     override val name = txt("CloudStreamHub: Torrent → VLC")
     override val isPlayer = false
+    override val oneSource = true
     override val sourceTypes = setOf(ExtractorLinkType.MAGNET, ExtractorLinkType.TORRENT)
 
     override suspend fun putExtra(
@@ -36,11 +43,20 @@ class HubTorrentVlcAction : VlcPackage() {
             consent = { requestTorrentConsent(context) },
             readiness = { prepareTorrentForExternalPlayer(context, it.url) },
             transform = { Torrent.transformLink(it).first })
-        // Explicit constructor avoids Kotlin copy/default-argument ABI differences.
-        val convertedResult = LinkLoadingResult(listOf(converted), result.subs, result.syncData)
-        super.putExtra(context, intent, video, convertedResult, 0)
+        intent.setDataAndType(Uri.parse(converted.url), "video/*")
+        intent.putExtra("title", video.name)
+        intent.putExtra("from_start", false)
+        intent.putExtra("position", getViewPos(video.id)?.position ?: 0L)
+        result.subs.firstOrNull()?.let { sub ->
+            intent.putExtra("subtitles_location", sub.url)
+        }
     }
 
+    override fun onResult(activity: Activity, intent: Intent?) {
+        val position = intent?.getLongExtra("extra_position", -1L) ?: -1L
+        val duration = intent?.getLongExtra("extra_duration", -1L) ?: -1L
+        updateDurationAndPosition(position, duration)
+    }
 }
 
 internal suspend fun prepareTorrentForExternalPlayer(context: Context, url: String) {
