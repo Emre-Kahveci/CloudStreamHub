@@ -1,10 +1,10 @@
 [
     {
         "iconUrl": "https://www.google.com/s2/favicons?sz=128&domain=animeler.pw",
-        "fileHash": "sha256-d67d8db41e783e7b68bf055c936f82a77f7fda354f74f85c8cafacccc6bd88e6",
+        "fileHash": "sha256-e070589c9e29045089a9ff1d7291ef639022cb6e63cf181f94fc6e7badf069a5",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Emre-Kahveci/CloudStreamHub",
-        "fileSize": 164378,
+        "fileSize": 164656,
         "status": 1,
         "language": "tr",
         "authors": [
@@ -15,7 +15,7 @@
             "Anime",
             "AnimeMovie"
         ],
-        "version": 23,
+        "version": 24,
         "internalName": "Animeler",
         "description": "Animeler - T\u00fcrk\u00e7e Altyaz\u0131l\u0131 ve Dublajl\u0131 Anime \u0130zleme Platformu",
         "url": "https://raw.githubusercontent.com/Emre-Kahveci/CloudStreamHub/builds/Animeler.cs3",
@@ -23,10 +23,10 @@
     },
     {
         "iconUrl": "https://raw.githubusercontent.com/Emre-Kahveci/CloudStreamHub/main/assets/icon.png",
-        "fileHash": "sha256-1fb86b34426fbff97e037ecb3cf422857a6875e9cffb2dc2e86226a2a6a58146",
+        "fileHash": "sha256-c0068405ffd22e3e30fbf371df109c4af142b7374abdd3545a3a7f184b73f074",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Emre-Kahveci/CloudStreamHub",
-        "fileSize": 365383,
+        "fileSize": 366224,
         "status": 1,
         "language": "tr",
         "authors": [
@@ -41,7 +41,7 @@
             "Cartoon",
             "Documentary"
         ],
-        "version": 45,
+        "version": 46,
         "internalName": "CloudStreamHub",
         "description": "CloudStreamHub Aggregator - TMDB Ke\u015fif & CloudStream Sa\u011flay\u0131c\u0131lar\u0131n\u0131 Birle\u015ftiren Eklenti",
         "url": "https://raw.githubusercontent.com/Emre-Kahveci/CloudStreamHub/builds/CloudStreamHub.cs3",
@@ -49,10 +49,10 @@
     },
     {
         "iconUrl": "https://www.google.com/s2/favicons?sz=128&domain=diziizle.you",
-        "fileHash": "sha256-7effda90055fdaadbc27a533ef0955194442bf003d041883c24dcad312dabe51",
+        "fileHash": "sha256-db75b1b5d9dc5e83bd041bd753736876652e74146d277f058189820541e8c36a",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Emre-Kahveci/CloudStreamHub",
-        "fileSize": 167479,
+        "fileSize": 167894,
         "status": 1,
         "language": "tr",
         "authors": [
@@ -61,7 +61,7 @@
         "tvTypes": [
             "TvSeries"
         ],
-        "version": 8,
+        "version": 9,
         "internalName": "DiziIzle",
         "description": "Dizi\u0130zle T\u00fcrk dizileri ve tam b\u00f6l\u00fcmleri",
         "url": "https://raw.githubusercontent.com/Emre-Kahveci/CloudStreamHub/builds/DiziIzle.cs3",
@@ -69,10 +69,10 @@
     },
     {
         "iconUrl": "https://www.google.com/s2/favicons?sz=128&domain=dizikorea3.com",
-        "fileHash": "sha256-ad01119f96e054f9a1b68bded7281a3107b145aaedd0db2c5e75426163ae087e",
+        "fileHash": "sha256-3ae2be3da70a01f0a39e6169b6cbf8946751e2399c8764e6523197b20145c00c",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Emre-Kahveci/CloudStreamHub",
-        "fileSize": 165520,
+        "fileSize": 165843,
         "status": 1,
         "language": "tr",
         "authors": [
@@ -82,7 +82,7 @@
         "tvTypes": [
             "AsianDrama"
         ],
-        "version": 22,
+        "version": 23,
         "internalName": "DiziKorea",
         "description": "DiziKorea - En G\u00fcncel Asya ve Kore Dizileri izleme Sitesi",
         "url": "https://raw.githubusercontent.com/Emre-Kahveci/CloudStreamHub/builds/DiziKorea.cs3",
@@ -90,10 +90,10 @@
     },
     {
         "iconUrl": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://4khdhub.one&size=128",
-        "fileHash": "sha256-f0a078deb7822e7a019e9fa17d6f78a389a746ab46ec9b25033de0cf92aefb2a",
+        "fileHash": "sha256-86cdb791ea2d2ef94d3017a0def3ecfd82689ca171fed0128c0c052c4ef0ce32",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Emre-Kahveci/CloudStreamHub",
-        "fileSize": 162096,
+        "fileSize": 162405,
         "status": 1,
         "language": "en",
         "authors": [
@@ -105,7 +105,7 @@
             "Movie",
             "TvSeries"
         ],
-        "version": 12,
+        "version": 13,
         "internalName": "FourKHDHub",
         "description": "4KHDHub Provider Plugin",
         "url": "https://raw.githubusercontent.com/Emre-Kahveci/CloudStreamHub/builds/FourKHDHub.cs3",
@@ -113,10 +113,10 @@
     },
     {
         "iconUrl": "https://www.google.com/s2/favicons?sz=128&domain=fullhdfilmizlesene.now",
-        "fileHash": "sha256-116fb7137379733c0145616ce479303adf5f5a7cf7fd4ba2106556527f7b4c8a",
+        "fileHash": "sha256-3ed0911e5589cdde7264f2dd8e35be80719cc2172153223a955e240c941fdfad",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Emre-Kahveci/CloudStreamHub",
-        "fileSize": 169066,
+        "fileSize": 169310,
         "status": 1,
         "language": "tr",
         "authors": [
@@ -125,7 +125,7 @@
         "tvTypes": [
             "Movie"
         ],
-        "version": 22,
+        "version": 23,
         "internalName": "FullHDFilmizlesene",
         "description": "FullHDFilmizlesene - G\u00fcncel Full HD yerli ve yabanc\u0131 filmler",
         "url": "https://raw.githubusercontent.com/Emre-Kahveci/CloudStreamHub/builds/FullHDFilmizlesene.cs3",
@@ -133,10 +133,10 @@
     },
     {
         "iconUrl": "https://www.google.com/s2/favicons?sz=128&domain=kultfilmler.net",
-        "fileHash": "sha256-62179b576eecfcefdaebe1d431bc51080591914967a4f6062f527175063c061a",
+        "fileHash": "sha256-101fbbae012811381ef05778a09872473ff6992959aeae2e95e1055b74209dad",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Emre-Kahveci/CloudStreamHub",
-        "fileSize": 170107,
+        "fileSize": 170443,
         "status": 1,
         "language": "tr",
         "authors": [
@@ -147,7 +147,7 @@
             "Movie",
             "TvSeries"
         ],
-        "version": 55,
+        "version": 56,
         "internalName": "KultFilmler",
         "description": "K\u00fclt Filmler - Klasik ve k\u00fclt film ar\u015fivi",
         "url": "https://raw.githubusercontent.com/Emre-Kahveci/CloudStreamHub/builds/KultFilmler.cs3",
@@ -155,10 +155,10 @@
     },
     {
         "iconUrl": "https://www.google.com/s2/favicons?sz=128&domain=sezonlukdizi.cc",
-        "fileHash": "sha256-b00e94a9050e34c47b50768466d1e505381412f44b9ba01757096e60977ff537",
+        "fileHash": "sha256-48e17100abda9d8896f4a4899415b3f488ef25e55b81af3d0590bfcd0ac99570",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Emre-Kahveci/CloudStreamHub",
-        "fileSize": 173948,
+        "fileSize": 174268,
         "status": 1,
         "language": "tr",
         "authors": [
@@ -168,7 +168,7 @@
         "tvTypes": [
             "TvSeries"
         ],
-        "version": 22,
+        "version": 23,
         "internalName": "SezonlukDizi",
         "description": "SezonlukDizi - Yabanc\u0131 dizi ve \u00e7izgi dizi ar\u015fivi",
         "url": "https://raw.githubusercontent.com/Emre-Kahveci/CloudStreamHub/builds/SezonlukDizi.cs3",
@@ -176,10 +176,10 @@
     },
     {
         "iconUrl": "https://www.google.com/s2/favicons?sz=128&domain=sinema.gg",
-        "fileHash": "sha256-b42c46ab8484e25b27dd81165691ed1fe8567ae94c1c18ed7b9af12c3fae965f",
+        "fileHash": "sha256-312c379b23f061a79f0f3ba1395fc735c1810d2055fb5ed07d69114b1e8a113a",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Emre-Kahveci/CloudStreamHub",
-        "fileSize": 166454,
+        "fileSize": 166781,
         "status": 1,
         "language": "tr",
         "authors": [
@@ -189,7 +189,7 @@
         "tvTypes": [
             "Movie"
         ],
-        "version": 22,
+        "version": 23,
         "internalName": "SinemaCX",
         "description": "SinemaCX - G\u00fcncel yerli ve yabanc\u0131 film ar\u015fivi",
         "url": "https://raw.githubusercontent.com/Emre-Kahveci/CloudStreamHub/builds/SinemaCX.cs3",
@@ -197,10 +197,10 @@
     },
     {
         "iconUrl": "https://www.google.com/s2/favicons?sz=128&domain=startv.com.tr",
-        "fileHash": "sha256-572bbf5a0f30181e1d34861553f00f6ec31a9980a910dd10db9d34710c2784e4",
+        "fileHash": "sha256-ee68da68269e8237be4c177f56afb613ea79463a6693aca05b592a6c60ac88af",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Emre-Kahveci/CloudStreamHub",
-        "fileSize": 170620,
+        "fileSize": 170932,
         "status": 1,
         "language": "tr",
         "authors": [
@@ -209,7 +209,7 @@
         "tvTypes": [
             "TvSeries"
         ],
-        "version": 8,
+        "version": 9,
         "internalName": "StarTV",
         "description": "Star TV resmi T\u00fcrk dizileri ve tam b\u00f6l\u00fcmleri",
         "url": "https://raw.githubusercontent.com/Emre-Kahveci/CloudStreamHub/builds/StarTV.cs3",
@@ -217,10 +217,10 @@
     },
     {
         "iconUrl": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://yts.lt&size=128",
-        "fileHash": "sha256-2443fb92e34ec7304fb1adb434d92d46366def954c00ff8b5a3a59df1d39784d",
+        "fileHash": "sha256-e7d256a2157df819b3ae51187368a398502a9d76a5fbebebb2998209f1dca320",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Emre-Kahveci/CloudStreamHub",
-        "fileSize": 161385,
+        "fileSize": 161746,
         "status": 1,
         "language": "en",
         "authors": [
@@ -232,7 +232,7 @@
             "Torrent",
             "Movie"
         ],
-        "version": 62,
+        "version": 63,
         "internalName": "YTS",
         "description": "YTS Filmleri 4K Deste\u011fi Otomatik altyaz\u0131 ve film a\u00e7\u0131klamas\u0131 (Torrent)",
         "url": "https://raw.githubusercontent.com/Emre-Kahveci/CloudStreamHub/builds/YTS.cs3",
